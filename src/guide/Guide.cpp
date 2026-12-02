@@ -35,11 +35,12 @@ Guide::Guide(std::string name)
     GuideStep* step4a = new GuideStep(7, step3, Kaidan_route_1a);
     GuideStep* step4b = new GuideStep(7, step3, Kaidan_route_1b);
     GuideStep* step4c = new GuideStep(7, step3, Anchor_set_route_1);
+    GuideStep* step4d = new GuideStep(7, step3, Anchor_set_route_2);
     GuideStep* step4e = new GuideStep(7, step3, Anchor_set_route_3);
 
     step1->addNextSteps({step2});
     step2->addNextSteps({step3});
-    step3->addNextSteps({step4a, step4b, step4c, step4e});
+    step3->addNextSteps({step4a, step4b, step4c, step4d, step4e});
 
     currentStep = step1;
     initialStep = step1;

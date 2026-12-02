@@ -187,7 +187,7 @@ void Board::movePiece(PieceState& currentPiece, int movement) {
     for (int i = 0; i < sign * movement; i++) {
         if(!fastMovePiece(currentPiece, sign)) break;
     }
-    if (validPosition(currentPiece, -1)) currentPiece.grounded = false;
+    currentPiece.grounded = !validPosition(currentPiece, -1);
 }
 
 bool Board::fastMovePiece(PieceState& currentPiece, int sign) {
@@ -226,7 +226,7 @@ void Board::rotatePiece(PieceState& currentPiece, int rotation) {
         temp.y -= offset[1];
         if (validPosition(temp)) {
             currentPiece = temp;
-            if (validPosition(currentPiece, -1)) currentPiece.grounded = false;
+            currentPiece.grounded = !validPosition(currentPiece, -1);
             return;
         }
     }

@@ -36,15 +36,18 @@ public:
     InputState moveLeftState;
     InputState moveRightState;
 
-    sf::Texture texture;
+    sf::Texture blockTexture;
+    sf::Texture settingsGear;
     BoardBackground boardBG;
-    sf::RectangleShape toggleBtn;
+    sf::RectangleShape settingsBtn;
+    sf::RectangleShape openingsBtn;
 
     std::vector<int> releaseTimings;
     bool downPressed = false;
     bool displayData = false;
     bool gameOver = false;
     bool showDebug = true;
+    int settingsGearAnimationActive = 0; // 0 = not playing, 1 = playing, 2 = played & mouse still over settings
 
     bool showPossibleMoves = true;
     int timeToCycle = 0;
@@ -60,10 +63,11 @@ public:
     float fps = 0.f;
     float maxFrameTime = 0.f;
 
-    explicit Game(sf::Texture loadedTexture);
+    explicit Game(sf::Texture tetrisBlocks, sf::Texture settingsGear);
 
     void setupSettingsMenu();
     void handleWindowEvent(sf::RenderWindow& window, const sf::Event& event);
+    void processMousePosition(sf::Vector2f mousePosition);
     void processGameplayInputBuffer();
     void update(float frameLength);
     void applySettings(sf::RenderWindow& window);

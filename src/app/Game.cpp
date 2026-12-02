@@ -8,17 +8,23 @@
 
 #include <memory>
 #include <iostream>
+#include <cmath>
 
-Game::Game(sf::Texture loadedTexture)
+Game::Game(sf::Texture tetrisBlocks, sf::Texture settingsGear)
     : board(10, 20),
       moveLeftState(DAS_DELAY, ARR_INTERVAL, -1),
       moveRightState(DAS_DELAY, ARR_INTERVAL, 1),
-      texture(std::move(loadedTexture)),
+      blockTexture(std::move(tetrisBlocks)),
+      settingsGear(std::move(settingsGear)),
       boardBG(createBoardBackground(board.width, board.height, board.tileSize, board.xBuffer, board.yBuffer)),
     inputThread(gameplayInputBuffer, settings.gameplayBindings) {
-    toggleBtn.setSize({110, 40});
-    toggleBtn.setPosition({680, 10});
-    toggleBtn.setFillColor(sf::Color::Blue);
+    settingsBtn.setSize({70, 70});
+    settingsBtn.setOrigin({35, 35});
+    settingsBtn.setPosition({715, 45});
+    settingsBtn.setTexture(&this->settingsGear);
+    openingsBtn.setSize({200,70});
+    openingsBtn.setOrigin({35,35});
+    openingsBtn.setPosition({850,45});
     setupSettingsMenu();
 }
 
@@ -78,7 +84,7 @@ void Game::handleWindowEvent(sf::RenderWindow& window, const sf::Event& event) {
 
     if (const auto* click = event.getIf<sf::Event::MouseButtonPressed>()) {
         if (click->button == sf::Mouse::Button::Left) {
-            if (toggleBtn.getGlobalBounds().contains(sf::Vector2f(click->position))) {
+            if (settingsBtn.getGlobalBounds().contains(sf::Vector2f(click->position))) {
                 menu.isOpen = !menu.isOpen;
             }
         }
@@ -154,6 +160,14 @@ void Game::handleReleasedAction(GameplayAction action, std::chrono::time_point<s
             break;
         default:
             break;
+    }
+}
+
+void Game::processMousePosition(sf::Vector2f mousePosition) {
+    if (!settingsBtn.getGlobalBounds().contains(mousePosition)) {
+        if (settingsGearAnimationActive == 2) settingsGearAnimationActive = 0;
+    } else {
+        if (settingsGearAnimationActive != 2) settingsGearAnimationActive = 1;
     }
 }
 
@@ -264,13 +278,13 @@ void Game::update(float frameLength) {
             board.resetGame(board.width, board.height);
             gameOver = false;
         }
-    } else if (showPossibleMoves && !possibleMoves.empty()) { // Cycle through possible moves for debugging
+    } else if (showPossibleMoves && !possibleMoves.empty() && showDebug) { // Cycle through possible moves for debugging
         timeToCycle++;
         if(timeToCycle >= 60) {
             timeToCycle = 0;
             possibleMovePos = (possibleMovePos+1) % possibleMoves.size();
             Position position = possibleMoves[possibleMovePos];
-            board.currentPiece.reset(position.piece, position.rotation, position.x, position.y, false);
+            board.currentPiece.updatePosition(position);
         }
     }
 }
@@ -305,12 +319,24 @@ void Game::draw(sf::RenderWindow& window) {
         debug(window, status);
     }
 
+    if (settingsGearAnimationActive == 1) {
+        float rotation = settingsBtn.getRotation().asDegrees();
+        rotation = rotation + (180.f - std::abs(rotation - 180.f))/15 + 1.f;
+        if (rotation >= 360.f) {
+            settingsBtn.setRotation(sf::degrees(0.f));
+            settingsGearAnimationActive = 2;
+        } else {
+            settingsBtn.setRotation(sf::degrees(rotation));
+        }
+    }
+
     if (displayData) {
         drawHistogram(window, releaseTimings, 3 * DAS_DELAY.count());
     } else {
-        drawBoard(window, texture, boardBG, board, settings);
+        drawBoard(window, blockTexture, boardBG, board, settings);
     }
 
-    window.draw(toggleBtn);
+    window.draw(settingsBtn);
+    window.draw(openingsBtn);
     menu.draw(window);
 }
