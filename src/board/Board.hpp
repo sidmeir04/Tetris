@@ -26,7 +26,7 @@ struct Board {
     int heldPiece = -1;
     int piecesPlaced = 0;
     bool held = false;
-    Guide guide;
+    Guide* guide = nullptr;
     bool updateGuide = true;
     bool running = true;
 

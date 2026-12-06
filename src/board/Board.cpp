@@ -12,8 +12,7 @@ Board::Board(int w, int h)
       grid(h + 5, std::vector<int>(w, 0)),
       gen(static_cast<unsigned int>(
           std::chrono::system_clock::now().time_since_epoch().count())),
-      currentPiece(0, 0, 0, 0, false),
-      guide("SDPC") {
+      currentPiece(0, 0, 0, 0, false) {
     currentPiece = PieceState(getNextPiece(), 0, 3, height - 1, false);
     for (int i = 0; i < 6; i++) {
         pieceQueue.push_back(generateNextPiece());
@@ -74,7 +73,7 @@ void Board::resetGame(int w, int h) {
     currentPiece.piece = getNextPiece();
     heldPiece = -1;
     piecesPlaced = 0;
-    guide.reset();
+    if (guide) guide->reset();
 }
 
 std::vector<int> Board::clearLines() {
@@ -97,7 +96,7 @@ std::vector<int> Board::clearLines() {
         }
     }
 
-    if(updateGuide) guide.clearLines(linesCleared);
+    if(updateGuide && guide) guide->clearLines(linesCleared);
     currentMove.lineIndexes = linesCleared;
     currentMove.linesCleared = true;
 
@@ -136,7 +135,7 @@ bool Board::placePiece(const PieceState& state) {
     currentMove.reset();
     currentPiece.reset(getNextPiece(), 0, 3, height + 2, false);
     held = false;
-    if(updateGuide) guide.placeBlock(this);
+    if(updateGuide && guide) guide->placeBlock(this);
     if (!validPosition(currentPiece, -1)) currentPiece.grounded = true;
     if (!validPosition(currentPiece)) return false;
     return true;
@@ -177,7 +176,7 @@ void Board::undoPiece() {
         piecesPlaced--;
         held = false;
     }
-    if (updateGuide) guide.undoBlock();
+    if (updateGuide && guide) guide->undoBlock();
     currentMove.reset();
     moveHistory.pop();
 }
@@ -277,5 +276,5 @@ void Board::holdPiece(PieceState& currentPiece) {
 }
 
 std::vector<std::vector<int>> Board::getGuideBlock() {
-    return guide.getGuideBlocks();
+    return guide ? guide->getGuideBlocks() : std::vector<std::vector<int>>{};
 }

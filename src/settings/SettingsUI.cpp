@@ -1,6 +1,9 @@
 #include "settings/SettingsUI.hpp"
+#include "guide/Guide.hpp"
 
 #include <stdexcept>
+#include <memory>
+#include <iostream>
 
 Checkbox::Checkbox(const sf::Font& font, const std::string& text, sf::Vector2f pos, bool& val)
     : value(val), label(font, text, 20) {
@@ -146,6 +149,40 @@ void IntInput::handleEvent(const sf::Event& event) {
     }
 }
 
+OpeningTab::OpeningTab(const sf::Font& font, sf::Vector2f pos, Guide* guide, sf::Texture texture)
+    : label(font, guide ? guide->guideName : "", 20), dropDownIcon(std::move(texture)) {
+    label.setPosition(pos);
+    selectIcon.setSize({30.0f, 30.0f});
+    dropDownButton.setSize({30.0f, 30.0f});
+    selectIcon.setPosition({pos.x + 250.f, pos.y});
+    dropDownButton.setPosition({pos.x + 300.f, pos.y});
+    selectIcon.setOutlineColor(sf::Color::White);
+    selectIcon.setFillColor(sf::Color::Black);
+    selectIcon.setOutlineThickness(2.0f);
+    dropDownButton.setTexture(&this->dropDownIcon);
+}
+
+void OpeningTab::draw(sf::RenderWindow& window) {
+    window.draw(label);
+    window.draw(selectIcon);
+    window.draw(dropDownButton);
+}
+
+void OpeningTab::handleEvent(const sf::Event& event) {
+    if (const auto* mouseClick = event.getIf<sf::Event::MouseButtonPressed>()) {
+        if (mouseClick->button == sf::Mouse::Button::Left) {
+            if (selectIcon.getGlobalBounds().contains(sf::Vector2f(mouseClick->position))) {
+                // Select this opening
+                std::cout << "Clicked" << std::endl;
+                selectIcon.setFillColor(sf::Color::Green);
+            }
+            if (dropDownButton.getGlobalBounds().contains(sf::Vector2f(mouseClick->position))) {
+                // Open drop down
+            }
+        }
+    }
+}
+
 void SettingsPage::addElement(std::unique_ptr<UIElement> el) {
     elements.push_back(std::move(el));
 }
@@ -187,7 +224,9 @@ void SettingsMenu::draw(sf::RenderWindow& window) {
     if (!isOpen) return;
     window.draw(background);
     pages[currentPage].draw(window);
-    sf::Text hint(font, "Page " + std::to_string(currentPage + 1) + "/" + std::to_string(pages.size()) + " (Arrow Keys)", 14);
-    hint.setPosition({110.f, 495.f});
-    window.draw(hint);
+    if(pages.size() != 1) {
+        sf::Text hint(font, "Page " + std::to_string(currentPage + 1) + "/" + std::to_string(pages.size()) + " (Arrow Keys)", 14);
+        hint.setPosition({110.f, 495.f});
+        window.draw(hint);
+    }
 }

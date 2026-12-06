@@ -10,12 +10,13 @@
 #include <iostream>
 #include <cmath>
 
-Game::Game(sf::Texture tetrisBlocks, sf::Texture settingsGear)
+Game::Game(sf::Texture tetrisBlocks, sf::Texture settingsGear,  sf::Texture dropDownIcon)
     : board(10, 20),
       moveLeftState(DAS_DELAY, ARR_INTERVAL, -1),
       moveRightState(DAS_DELAY, ARR_INTERVAL, 1),
       blockTexture(std::move(tetrisBlocks)),
       settingsGear(std::move(settingsGear)),
+      dropDownIcon(std::move(dropDownIcon)),
       boardBG(createBoardBackground(board.width, board.height, board.tileSize, board.xBuffer, board.yBuffer)),
     inputThread(gameplayInputBuffer, settings.gameplayBindings) {
     settingsBtn.setSize({70, 70});
@@ -25,33 +26,43 @@ Game::Game(sf::Texture tetrisBlocks, sf::Texture settingsGear)
     openingsBtn.setSize({200,70});
     openingsBtn.setOrigin({35,35});
     openingsBtn.setPosition({850,45});
+    openingsBtn.setFillColor(sf::Color::Magenta);
+    openingsBtn.setOutlineColor(sf::Color::White);
+    openingsBtn.setOutlineThickness(2.0f);
     setupSettingsMenu();
+    setupOpeningsMenu();
 }
 
 void Game::setupSettingsMenu() {
     SettingsPage general;
-    general.addElement(std::make_unique<IntInput>(menu.getFont(), "Frame Rate", sf::Vector2f{150, 100}, frameRate));
-    general.addElement(std::make_unique<IntInput>(menu.getFont(), "DAS", sf::Vector2f{150, 150}, DASint));
-    general.addElement(std::make_unique<IntInput>(menu.getFont(), "ARR", sf::Vector2f{150, 200}, ARRint));
-    menu.addPage(std::move(general));
+    general.addElement(std::make_unique<IntInput>(settingsMenu.getFont(), "Frame Rate", sf::Vector2f{150, 100}, frameRate));
+    general.addElement(std::make_unique<IntInput>(settingsMenu.getFont(), "DAS", sf::Vector2f{150, 150}, DASint));
+    general.addElement(std::make_unique<IntInput>(settingsMenu.getFont(), "ARR", sf::Vector2f{150, 200}, ARRint));
+    settingsMenu.addPage(std::move(general));
 
     SettingsPage gameplayControls;
     float y = 90.f;
     for (auto& binding : settings.gameplayBindings) {
         gameplayControls.addElement(std::make_unique<KeyBinder>(
-            menu.getFont(), binding.action, sf::Vector2f{150, y}, binding));
+            settingsMenu.getFont(), binding.action, sf::Vector2f{150, y}, binding));
         y += 45.f;
     }
-    menu.addPage(std::move(gameplayControls));
+    settingsMenu.addPage(std::move(gameplayControls));
 
     SettingsPage menuControls;
     y = 100.f;
     for (auto& binding : settings.nonGameplayBindings) {
         menuControls.addElement(std::make_unique<KeyBinder>(
-            menu.getFont(), binding.action, sf::Vector2f{150, y}, binding));
+            settingsMenu.getFont(), binding.action, sf::Vector2f{150, y}, binding));
         y += 50.f;
     }
-    menu.addPage(std::move(menuControls));
+    settingsMenu.addPage(std::move(menuControls));
+}
+
+void Game::setupOpeningsMenu() {
+    SettingsPage main;
+    main.addElement(std::make_unique<OpeningTab>(settingsMenu.getFont(), sf::Vector2f{150,100}, board.guide, dropDownIcon));
+    openingsMenu.addPage(std::move(main));
 }
 
 void Game::handleWindowEvent(sf::RenderWindow& window, const sf::Event& event) {
@@ -64,7 +75,8 @@ void Game::handleWindowEvent(sf::RenderWindow& window, const sf::Event& event) {
         window.setView(sf::View(visibleArea));
     }
 
-    menu.handleEvent(event);
+    settingsMenu.handleEvent(event);
+    openingsMenu.handleEvent(event);
 
     if (const auto* keyPressed = event.getIf<sf::Event::KeyPressed>()) {
         if (nonGameplayKeysDown.insert(keyPressed->code).second) {
@@ -85,7 +97,10 @@ void Game::handleWindowEvent(sf::RenderWindow& window, const sf::Event& event) {
     if (const auto* click = event.getIf<sf::Event::MouseButtonPressed>()) {
         if (click->button == sf::Mouse::Button::Left) {
             if (settingsBtn.getGlobalBounds().contains(sf::Vector2f(click->position))) {
-                menu.isOpen = !menu.isOpen;
+                settingsMenu.isOpen = !settingsMenu.isOpen;
+            }
+            if (openingsBtn.getGlobalBounds().contains(sf::Vector2f(click->position))) {
+                openingsMenu.isOpen = !openingsMenu.isOpen;
             }
         }
     }
@@ -201,7 +216,7 @@ void Game::handleNonGameplayAction(NonGameplayAction action, sf::RenderWindow& w
             window.close();
             break;
         case NonGameplayAction::ToggleGuide:
-            board.guide.active = !board.guide.active;
+            if (board.guide) board.guide->active = !board.guide->active;
             break;
         case NonGameplayAction::PauseGame:
             board.running = !board.running;
@@ -338,5 +353,6 @@ void Game::draw(sf::RenderWindow& window) {
 
     window.draw(settingsBtn);
     window.draw(openingsBtn);
-    menu.draw(window);
+    settingsMenu.draw(window);
+    openingsMenu.draw(window);
 }

@@ -14,8 +14,12 @@ int main() {
     if (!settingsGear.loadFromFile("assets/img/settingsGear.png")) {
         return -1;
     }
+    sf::Texture dropDownIcon;
+    if (!dropDownIcon.loadFromFile("assets/img/dropDownIcon.png")) {
+        return -1;
+    }
 
-    Game game(std::move(tetrisBlocks), std::move(settingsGear));
+    Game game(std::move(tetrisBlocks), std::move(settingsGear), std::move(dropDownIcon));
     window.setFramerateLimit(game.frameRate);
 
     sf::Clock fpsClock;

@@ -2,6 +2,7 @@
 #define SETTINGS_UI_HPP
 
 #include "settings/KeyBinding.hpp"
+#include "guide/Guide.hpp"
 
 #include <SFML/Graphics.hpp>
 #include <memory>
@@ -58,6 +59,18 @@ class IntInput : public UIElement {
     int maxValue;
 public:
     IntInput(const sf::Font& font, const std::string& text, sf::Vector2f pos, int& val, int min = 0, int max = 9999);
+    void draw(sf::RenderWindow& window) override;
+    void handleEvent(const sf::Event& event) override;
+};
+
+class OpeningTab : public UIElement {
+    sf::Text label;
+    sf::Texture dropDownIcon;
+    sf::RectangleShape selectIcon;
+    sf::RectangleShape dropDownButton;
+    bool droipDownActive = false;
+public:
+    OpeningTab(const sf::Font& font, sf::Vector2f pos, Guide* guide, sf::Texture texture);
     void draw(sf::RenderWindow& window) override;
     void handleEvent(const sf::Event& event) override;
 };

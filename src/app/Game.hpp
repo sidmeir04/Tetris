@@ -25,8 +25,8 @@ public:
     Board board;
     FallingState falling;
     GameSettings settings;
-    SettingsMenu menu;
-    SettingsMenu gameSettings;
+    SettingsMenu settingsMenu;
+    SettingsMenu openingsMenu;
 
     std::chrono::milliseconds DAS_DELAY{90};
     int DASint = 90;
@@ -37,7 +37,8 @@ public:
     InputState moveRightState;
 
     sf::Texture blockTexture;
-    sf::Texture settingsGear;
+    sf::Texture settingsGear; 
+    sf::Texture dropDownIcon;
     BoardBackground boardBG;
     sf::RectangleShape settingsBtn;
     sf::RectangleShape openingsBtn;
@@ -63,9 +64,10 @@ public:
     float fps = 0.f;
     float maxFrameTime = 0.f;
 
-    explicit Game(sf::Texture tetrisBlocks, sf::Texture settingsGear);
+    explicit Game(sf::Texture tetrisBlocks, sf::Texture settingsGear, sf::Texture dropDownIcon);
 
     void setupSettingsMenu();
+    void setupOpeningsMenu();
     void handleWindowEvent(sf::RenderWindow& window, const sf::Event& event);
     void processMousePosition(sf::Vector2f mousePosition);
     void processGameplayInputBuffer();
