@@ -20,9 +20,13 @@ void GuideStep::reset() {
     clearedTimeStamps.clear();
 }
 
+void GuideStep::addNextStep(GuideStep* step) {
+    nextSteps.push_back(step);
+}
+
 void GuideStep::addNextSteps(std::vector<GuideStep*> steps) {
     for (GuideStep* step : steps) {
-        nextSteps.push_back(step);
+        addNextStep(step);
     }
 }
 
@@ -38,12 +42,22 @@ Guide::Guide(std::string name)
     GuideStep* step4d = new GuideStep(7, step3, Anchor_set_route_2);
     GuideStep* step4e = new GuideStep(7, step3, Anchor_set_route_3);
 
-    step1->addNextSteps({step2});
-    step2->addNextSteps({step3});
+    step1->addNextStep(step2);
+    step2->addNextStep(step3);
     step3->addNextSteps({step4a, step4b, step4c, step4d, step4e});
 
     currentStep = step1;
     initialStep = step1;
+}
+
+Guide::Guide(std::string name, GuideStep* firstStep) 
+    : guideName(name) {
+        currentStep = firstStep;
+        initialStep = firstStep;
+}
+
+void Guide::addStep(GuideStep* step) {
+    step->previousStep->addNextStep(step);
 }
 
 void Guide::reset() {
@@ -136,7 +150,7 @@ std::vector<Position> getHoldTargetPositions(const std::vector<std::vector<int>>
     bool originalHeld = board->held;
 
     board->holdPiece(board->currentPiece);
-    std::vector<Position> targets = getTargetPositions(guideBlocks, board);
+    std::vector<Position> targets = getTargetPositions(guideBlocks, board, 1);
 
     board->currentPiece = originalCurrentPiece;
     board->heldPiece = originalHeldPiece;
@@ -205,7 +219,7 @@ bool Guide::possibleStep(GuideStep* step, Board* board) {
 
     this->advanceStep = false;
     std::vector<std::vector<int>> guideBlocks = step->guideBlocks;
-    std::vector<Position> targetPositions = getTargetPositions(guideBlocks, board);
+    std::vector<Position> targetPositions = getTargetPositions(guideBlocks, board, 1);
     std::vector<Position> holdTargetPositions = getHoldTargetPositions(guideBlocks, board);
 
     std::unique_ptr<SearchStep> initialStep = std::make_unique<SearchStep>(
@@ -248,7 +262,7 @@ bool Guide::possibleStep(GuideStep* step, Board* board) {
                 currentStep->depth + 1,
                 currentStep,
                 nextGuideBlocks,
-                getTargetPositions(nextGuideBlocks, board),
+                getTargetPositions(nextGuideBlocks, board, 1),
                 getHoldTargetPositions(nextGuideBlocks, board)
             );
             currentStep->nextStep = std::move(next);
@@ -266,7 +280,7 @@ bool Guide::possibleStep(GuideStep* step, Board* board) {
                 currentStep->depth + 1,
                 currentStep,
                 nextGuideBlocks,
-                getTargetPositions(nextGuideBlocks, board),
+                getTargetPositions(nextGuideBlocks, board, 1),
                 getHoldTargetPositions(nextGuideBlocks, board)
             );
             currentStep->nextStep = std::move(next);

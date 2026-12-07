@@ -3,6 +3,7 @@
 
 #include "app/FallingState.hpp"
 #include "board/Board.hpp"
+#include "guide/Guide.hpp"
 #include "input/Actions.hpp"
 #include "input/InputQueue.hpp"
 #include "input/InputState.hpp"
@@ -44,6 +45,8 @@ public:
     sf::RectangleShape openingsBtn;
 
     std::vector<int> releaseTimings;
+    std::vector<Guide> guides;
+    int activeGuide = 0;
     bool downPressed = false;
     bool displayData = false;
     bool gameOver = false;
@@ -68,6 +71,7 @@ public:
 
     void setupSettingsMenu();
     void setupOpeningsMenu();
+    void setupOpenings();
     void handleWindowEvent(sf::RenderWindow& window, const sf::Event& event);
     void processMousePosition(sf::Vector2f mousePosition);
     void processGameplayInputBuffer();

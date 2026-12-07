@@ -42,13 +42,12 @@ int Board::getNextPiece() {
     return nextPiece;
 }
 
-bool Board::validPosition(const PieceState& state, int yOffset) {
-    const std::vector<Coordinate>& offsets = getPieceOffsets(state);
-    int x;
-    int gridRow;
-    for(Coordinate offset : offsets) {
-        x = state.x + offset.x;
-        gridRow = state.y - offset.y + yOffset;
+bool Board::validPosition(const PieceState& state, int yOffset) const{
+    const std::array<Coordinate, 4>& offsets = getPieceOffsets(state);
+    const int baseRow = state.y + yOffset;
+    for(const Coordinate& offset : offsets) {
+        const int x = state.x + offset.x;
+        const int gridRow = baseRow - offset.y;
         if ((x < 0) || (x >= width) || (gridRow < 0) || grid[gridRow][x]) return false;
     }
     return true;
@@ -177,6 +176,7 @@ void Board::undoPiece() {
         held = false;
     }
     if (updateGuide && guide) guide->undoBlock();
+    currentPiece.reset(currentPiece.piece, 0, 3, height + 2, false);
     currentMove.reset();
     moveHistory.pop();
 }

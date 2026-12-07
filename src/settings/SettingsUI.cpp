@@ -173,7 +173,7 @@ void OpeningTab::handleEvent(const sf::Event& event) {
         if (mouseClick->button == sf::Mouse::Button::Left) {
             if (selectIcon.getGlobalBounds().contains(sf::Vector2f(mouseClick->position))) {
                 // Select this opening
-                std::cout << "Clicked" << std::endl;
+                isActive = true;
                 selectIcon.setFillColor(sf::Color::Green);
             }
             if (dropDownButton.getGlobalBounds().contains(sf::Vector2f(mouseClick->position))) {

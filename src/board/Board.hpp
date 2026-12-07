@@ -38,7 +38,7 @@ struct Board {
 
     int generateNextPiece();
     int getNextPiece();
-    bool validPosition(const PieceState& state, int yOffset = 0);
+    bool validPosition(const PieceState& state, int yOffset = 0) const;
     void resetBoard(int w, int h);
     void resetGame(int w, int h);
     std::vector<int> clearLines();

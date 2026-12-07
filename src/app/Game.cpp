@@ -5,6 +5,7 @@
 #include "render/DebugOverlay.hpp"
 #include "render/Histogram.hpp"
 #include "utility/CanPlace.hpp"
+#include "guide/GuidePatterns.hpp"
 
 #include <memory>
 #include <iostream>
@@ -30,6 +31,7 @@ Game::Game(sf::Texture tetrisBlocks, sf::Texture settingsGear,  sf::Texture drop
     openingsBtn.setOutlineColor(sf::Color::White);
     openingsBtn.setOutlineThickness(2.0f);
     setupSettingsMenu();
+    setupOpenings();
     setupOpeningsMenu();
 }
 
@@ -61,8 +63,22 @@ void Game::setupSettingsMenu() {
 
 void Game::setupOpeningsMenu() {
     SettingsPage main;
-    main.addElement(std::make_unique<OpeningTab>(settingsMenu.getFont(), sf::Vector2f{150,100}, board.guide, dropDownIcon));
+    float y = 90.0f;
+    for(Guide guide : guides) {
+        main.addElement(std::make_unique<OpeningTab>(settingsMenu.getFont(), sf::Vector2f{150,y}, &guide, dropDownIcon));
+        y += 45.0f;
+    }
     openingsMenu.addPage(std::move(main));
+}
+
+void Game::setupOpenings() {
+    guides.push_back({"New DT Cannon"});
+    GuideStep* step1 = new GuideStep(7, nullptr, SDPCguide1);
+    GuideStep* step2 = new GuideStep(7, step1, SDPCguide2);
+    Guide sdpc("SDPC", step1);
+    sdpc.addStep(step2);
+    guides.push_back(sdpc);
+    board.guide = &guides[0];
 }
 
 void Game::handleWindowEvent(sf::RenderWindow& window, const sf::Event& event) {

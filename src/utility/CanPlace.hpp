@@ -25,6 +25,18 @@ class VisitedTracker {
                p.y;
     }
 
+    int getIndex(const PieceState& p) const {
+        int x_shifted = p.x + 3;
+        int x_range = width + 4;
+        int y_range = height + 6;
+        int rot_range = 4;
+
+        return p.piece * (rot_range * x_range * y_range) +
+               p.rotation * (x_range * y_range) +
+               x_shifted * y_range +
+               p.y;
+    }
+
 public:
     VisitedTracker(int board_width, int board_height) 
         : width(board_width), height(board_height) {
@@ -33,6 +45,10 @@ public:
     }
 
     bool hasBeenReached(const Position& p) const {
+        return visited[getIndex(p)];
+    }
+
+    bool hasBeenReached(const PieceState& p) const {
         return visited[getIndex(p)];
     }
 
@@ -47,6 +63,7 @@ public:
 
 std::vector<Position> getPossiblePlacements(Board& board, PieceState& piece);
 std::vector<Position> getTargetPositions(const std::vector<std::vector<int>>& guideBlocks, Board* board);
+std::vector<Position> getTargetPositions(const std::vector<std::vector<int>>& guideBlocks, Board* board, int targets);
 bool possiblePlacement(Board& board, PieceState& currentPiece, Position targetPosition);
 
 #endif

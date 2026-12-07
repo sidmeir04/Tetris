@@ -2,12 +2,14 @@
 #define PIECES_HPP
 
 #include "piece/PieceState.hpp"
+#include <array>
 #include <vector>
 
 struct Coordinate {
-    int x;
-    int y;
+    int x = 0;
+    int y = 0;
 
+    Coordinate() = default;
     Coordinate(int x_pos, int y_pos) :
         x(x_pos), y(y_pos) {}
 
@@ -23,7 +25,7 @@ struct Coordinate {
 
 const std::vector<std::vector<int>>& getPiece(const PieceState& currentPiece);
 const std::vector<std::vector<int>>& getPiece(const Position& position);
-const std::vector<Coordinate>& getPieceOffsets(const PieceState& currentPiece);
-const std::vector<Coordinate>& getPieceOffsets(const Position& position);
+const std::array<Coordinate, 4>& getPieceOffsets(const PieceState& currentPiece);
+const std::array<Coordinate, 4>& getPieceOffsets(const Position& position);
 
 #endif

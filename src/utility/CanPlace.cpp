@@ -105,7 +105,7 @@ bool inGuide(const std::vector<std::vector<int>>& guideBlocks, Board* board, std
     const int guideHeight = static_cast<int>(guideBlocks.size());
     const int guideWidth = static_cast<int>(guideBlocks[0].size());
     const std::vector<std::vector<int>>& piece = getPiece(board->currentPiece);
-    const std::vector<Coordinate>& pieceOffsets = getPieceOffsets(board->currentPiece);
+    const std::array<Coordinate, 4>& pieceOffsets = getPieceOffsets(board->currentPiece);
 
     std::vector<Coordinate> pieceBlocks;
     pieceBlocks.reserve(pieceOffsets.size());
@@ -185,6 +185,67 @@ std::vector<Position> getTargetPositions(const std::vector<std::vector<int>>& gu
                 if(!board->validPosition(board->currentPiece, -1)) {
                     if(inGuide(guideBlocks, board, &piecePositions)) {
                         possiblePlacements.push_back(board->currentPiece.getPosition());
+                    }
+                }
+            }
+        }
+    }
+
+    board->currentPiece = originalPieceState;
+    return possiblePlacements;
+}
+
+// Assumes that you won't wait for the piece to fall, so might fail when it ispossible if you need to wait for the piece to fall
+std::vector<Position> getTargetPositions(const std::vector<std::vector<int>>& guideBlocks, Board* board, int targets) {
+    std::vector<Position> possiblePlacements;
+    VisitedTracker visited(board->width, board->height);
+    visited.markVisited(board->currentPiece.getPosition());
+
+    std::vector<Position> reachable;
+    const size_t maxReachableStates = 4 * static_cast<size_t>(board->width + 4) * static_cast<size_t>(board->height + 6);
+    reachable.reserve(maxReachableStates);
+    reachable.push_back(board->currentPiece.getPosition());
+
+    std::vector<std::vector<Coordinate>> piecePositions;
+    int targetsFound = 0;
+
+    PieceState originalPieceState = board->currentPiece;
+    while(!reachable.empty()) {
+        Position current = reachable.back();
+        reachable.pop_back();
+        for(int i = 0; i < 6; i++){
+            board->currentPiece.updatePosition(current);
+            switch (i) {
+                case 0:
+                    if(!board->fastRotatePiece(board->currentPiece, 2)) continue;
+                    break;
+                case 1:
+                    if(!board->fastRotatePiece(board->currentPiece, 1)) continue;
+                    break;
+                case 2:
+                    if(!board->fastRotatePiece(board->currentPiece, -1)) continue;
+                    break;
+                case 3:
+                    if(!board->fastMovePiece(board->currentPiece, 1)) continue;;
+                    break;
+                case 4:
+                    if(!board->fastMovePiece(board->currentPiece, -1)) continue;
+                    break;
+                case 5:
+                    if(!board->validPosition(board->currentPiece, -1)) continue;
+                    do {
+                        board->currentPiece.y--;
+                    } while(board->validPosition(board->currentPiece, -1));
+                    break;
+            }
+            if(!visited.hasBeenReached(board->currentPiece)) {
+                reachable.push_back(board->currentPiece.getPosition());
+                visited.markVisited(board->currentPiece.getPosition());
+                if(!board->validPosition(board->currentPiece, -1)) {
+                    if(inGuide(guideBlocks, board, &piecePositions)) {
+                        possiblePlacements.push_back(board->currentPiece.getPosition());
+                        targetsFound++;
+                        if (targetsFound == targets) return possiblePlacements;
                     }
                 }
             }

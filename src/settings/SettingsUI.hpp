@@ -68,8 +68,9 @@ class OpeningTab : public UIElement {
     sf::Texture dropDownIcon;
     sf::RectangleShape selectIcon;
     sf::RectangleShape dropDownButton;
-    bool droipDownActive = false;
+    bool dropDownActive = false;
 public:
+    bool isActive = false;
     OpeningTab(const sf::Font& font, sf::Vector2f pos, Guide* guide, sf::Texture texture);
     void draw(sf::RenderWindow& window) override;
     void handleEvent(const sf::Event& event) override;

@@ -18,6 +18,7 @@ struct GuideStep {
 
     GuideStep(int len, GuideStep* previous, std::vector<std::vector<int>> blocks);
     void reset();
+    void addNextStep(GuideStep* step);
     void addNextSteps(std::vector<GuideStep*> steps);
 };
 
@@ -34,6 +35,8 @@ struct Guide {
     int placedThisStep = 0;
 
     Guide(std::string name);
+    Guide(std::string name, GuideStep* firstStep);
+    void addStep(GuideStep* step);
     void reset();
     void placeBlock(Board* board);
     void undoBlock();
